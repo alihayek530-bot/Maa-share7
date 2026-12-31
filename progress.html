@@ -7,11 +7,15 @@ main{max-width:640px;margin:auto;padding:14px}section{border-top:2px solid #1e3f
 input,select,textarea,button{box-sizing:border-box;width:100%;margin:5px 0;padding:11px;font:16px Cairo,sans-serif;border:1px solid #cdd6d0;border-radius:8px;background:#fff;color:inherit}
 button{background:#1e3f32;color:#fff;font-weight:700;cursor:pointer}button.del{background:#fff;color:#a32b20}textarea.code{direction:ltr;font:13px monospace;height:300px}
 .row{background:#fff;border:1px solid #cdd6d0;border-radius:10px;padding:8px;margin:10px 0}#msg{position:sticky;bottom:0;background:#fff3c4;padding:8px;text-align:center}#msg:empty{display:none}
+.row{border:1px solid #cdd6d0;border-radius:14px;padding:6px 14px}summary{font-weight:700;padding:10px 0;cursor:pointer}
+.st{display:flex;gap:6px}.st button{background:#fff;color:#1e3f32}.st button.on{background:#c6a45a;border-color:#c6a45a}
+.two{display:flex;gap:8px}.sec{background:#fff;color:#1e3f32}#save{position:sticky;bottom:8px;font-size:19px}#msg{position:static;border-radius:8px}[hidden]{display:none}
 </style>
 <h1>لوحة التقدّم للمندوبين</h1><main>
-<select id="hall"></select><input id="pass" type="password" placeholder="كلمة سر قاعتك" dir="ltr"><button id="in" onclick="load()">دخول</button>
-<div id="ed" hidden><div id="list"></div><button class="del" onclick="add({});">+ شابتر جديد</button><button id="save" onclick="save()">احفظ تقدّم القاعة</button></div>
-<div id="msg" role="status"></div><p style="text-align:center"><a href="index.html">→ رجوع للموقع</a></p></main>
+<select id="hall"></select><input id="pass" type="password" placeholder="كلمة سر قاعتك" dir="ltr"><label><input type="checkbox" style="width:auto" onchange="$('pass').type=this.checked?'text':'password'"> فرجيني كلمة السر</label><button id="in" onclick="load()">دخول</button>
+<div id="msg" role="status"></div>
+<div id="ed" hidden><p id="count"></p><input id="q" placeholder="🔍 فتّش عن مادة أو شابتر" oninput="filter()"><div id="list"></div><button id="undo" class="sec" hidden>↩️ رجّع آخر شابتر انحذف</button><button class="sec" onclick="add({},true);touch()">+ شابتر جديد</button><button id="save" onclick="save()">احفظ تقدّم القاعة</button></div>
+<p style="text-align:center"><a href="index.html">→ رجوع للموقع</a></p></main>
 <script>
 const API="https://script.google.com/macros/s/AKfycbxPkTBxr7NataMBuUi8efs-mZMydCTTo7PA22k_hhQwlmBirCiVX4whg1iCZtaKxczy/exec";
 const $=id=>document.getElementById(id), say=t=>$("msg").textContent=t;
@@ -21,22 +25,33 @@ async function call(body){
   const j=await(await fetch(API,{method:"POST",body:JSON.stringify(body)})).json();
   if(j.error)throw Error(j.error); return j;
 }
-function add(r){
-  const d=document.createElement("div");d.className="row";
-  d.innerHTML='<input name="code" placeholder="رمز المادة (B1100)" dir="ltr"><input name="subject" placeholder="المادة"><input name="chapter" placeholder="الشابتر"><select name="status"><option value="">لسا</option><option>عم نشتغل فيه</option><option>خلص</option></select><input name="note" placeholder="ملاحظة"><button class="del">احذف</button>';
+let dirty=false;
+const val=(d,n)=>d.querySelector('[name='+n+']').value;
+function touch(){dirty=true;refresh();say("في تعديلات ما انحفظت")}
+function refresh(){const all=[...$("list").children];for(const d of all){d.querySelector("summary").textContent=([val(d,"subject")||val(d,"code"),val(d,"chapter")].filter(Boolean).join(" — ")||"شابتر جديد")+(val(d,"status")?" · "+val(d,"status"):" · لسا");for(const b of d.querySelectorAll(".st button"))b.className=b.value===val(d,"status")?"on":""}
+  $("count").textContent="خلص "+all.filter(d=>val(d,"status")==="خلص").length+" من "+all.length+" شابتر"}
+function filter(){const q=$("q").value.trim().toLowerCase();for(const d of $("list").children)d.hidden=!!q&&![...d.querySelectorAll("[name]")].some(e=>e.value.toLowerCase().includes(q))}
+function add(r,open,after){
+  const d=document.createElement("details");d.className="row";d.open=!!open;
+  d.innerHTML='<summary></summary><div class="st"><button value="">لسا</button><button value="عم نشتغل فيه">عم نشتغل فيه</button><button value="خلص">خلص ✓</button></div><input type="hidden" name="status"><input name="code" placeholder="رمز المادة (B1100)" dir="ltr"><input name="subject" placeholder="المادة"><input name="chapter" placeholder="الشابتر"><input name="note" placeholder="ملاحظة"><div class="two"><button class="sec more">+ شابتر لنفس المادة</button><button class="del">احذف</button></div>';
   for(const e of d.querySelectorAll("[name]"))e.value=r[e.name]||"";
-  d.querySelector("button").onclick=()=>confirm("تحذف هالشابتر؟")&&d.remove();
-  $("list").append(d);
+  d.oninput=touch;
+  for(const b of d.querySelectorAll(".st button"))b.onclick=()=>{d.querySelector("[name=status]").value=b.value;touch()};
+  d.querySelector(".more").onclick=()=>{add({code:val(d,"code"),subject:val(d,"subject")},true,d);touch()};
+  d.querySelector(".del").onclick=()=>{const next=d.nextSibling;d.remove();$("undo").hidden=false;$("undo").onclick=()=>{$("list").insertBefore(d,next&&next.parentNode?next:null);$("undo").hidden=true;touch()};touch()};
+  after?after.after(d):$("list").append(d);
 }
+onbeforeunload=e=>{if(dirty)e.preventDefault()};
 async function load(){
   try{say("عم يتحمّل…");hall=$("hall").value;pass=$("pass").value;
-    const j=await call({hall,pass});$("list").replaceChildren();j.rows.forEach(add);$("ed").hidden=false;say("إنت عم تعدّل القاعة "+hall);
+    const j=await call({hall,pass});$("list").replaceChildren();j.rows.forEach(r=>add(r));dirty=false;$("q").value="";$("undo").hidden=true;refresh();try{localStorage.hall=hall}catch(e){}$("ed").hidden=false;say("إنت عم تعدّل القاعة "+hall);
   }catch(e){$("ed").hidden=true;say("ما مشي الحال: "+e.message)}
 }
-$("hall").onchange=()=>{$("ed").hidden=true;$("pass").value=""};
+try{if(localStorage.hall)$("hall").value=localStorage.hall}catch(e){}
+$("hall").onchange=()=>{if(dirty&&!confirm("في تعديلات ما حفظتها، بدك تتركها؟")){$("hall").value=hall;return}dirty=false;$("ed").hidden=true;$("pass").value=""};
 async function save(){
   const rows=[...$("list").children].map(d=>Object.fromEntries([...d.querySelectorAll("[name]")].map(e=>[e.name,e.value.trim()])));
-  try{$("save").disabled=true;say("عم ينحفظ…");await call({hall,pass,rows});say("انحفظ تقدّم القاعة "+hall)}
+  try{$("save").disabled=true;say("عم ينحفظ…");await call({hall,pass,rows});dirty=false;say("انحفظ تقدّم القاعة "+hall)}
   catch(e){say("ما انحفظ: "+e.message)}finally{$("save").disabled=false}
 }
 </script></html>

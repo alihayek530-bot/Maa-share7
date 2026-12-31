@@ -2468,6 +2468,7 @@ function parseHash() {
     }
 
     // Extra boxes added from the control panel.
+    const ANNOUNCEMENTS = [];
     const CUSTOM_CARDS = [];
     function customCards() {
       const list = CUSTOM_CARDS.filter((c) => c.title);
@@ -2562,7 +2563,10 @@ function parseHash() {
       `;
     }
 
-    function announcementsBlock() {
+    function announcementsBlock(hall = "") {
+      const items = ANNOUNCEMENTS.filter((a) => (a.title || a.text || a.image) && (!a.hall || !hall || a.hall.trim().toUpperCase() === hall));
+      const web = (u) => /^https?:\/\//i.test(u || "");
+      if (items.length) return `<div style="display:grid;gap:12px">${items.map((a) => `<article style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;overflow-wrap:anywhere">${a.hall ? `<small>${esc(t().hall)} ${esc(a.hall)}</small>` : ""}<h3 dir="auto">${esc(a.title || "")}</h3><p dir="auto" style="white-space:pre-line">${esc(a.text || "")}</p>${web(a.image) ? `<img src="${esc(a.image)}" alt="" style="max-width:100%;border-radius:10px">` : ""}${web(a.link) ? `<p><a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.button || a.link)}</a></p>` : ""}</article>`).join("")}</div>`;
       const d = t();
       return `
         <div class="empty-ann">
@@ -2990,7 +2994,7 @@ function parseHash() {
             ${hallTab === "progress" ? progressView(h) : hallTab === "schedule" ? `<p class="wrap sched-note">${{ ar: "لآخر المستجدات والتعديلات على البرنامج اليومي والبوابة، يُرجى متابعة المجموعة الرسمية لقاعتكم.", en: "For the latest updates and changes to the daily schedule and the portal, please follow your hall’s official group.", fr: "Pour les dernières nouveautés et les changements de l’horaire et du portail, veuillez suivre le groupe officiel de votre salle." }[l]}</p>` + hallSchedule(h) : `${delegatesBlock(state.hall)}
             ${groupsBlock(state.hall)}
             ${resourceBrowser(items, { showSemesterTabs: true })}`}
-            <section class="wrap section">${announcementsBlock()}</section>
+            <section class="wrap section">${announcementsBlock(state.hall)}</section>
             ${closingLine()}
           </main>
         `;
@@ -3079,7 +3083,7 @@ function parseHash() {
           </div>
           <div class="wrap footer-bottom">
             <span>${esc(d.motto)} · <bdi dir="ltr">${esc(ACADEMIC_YEAR)}</bdi></span>
-            <a href="progress.html" style="color:inherit;text-decoration:underline">${{ ar: "", en: "", fr: "" }[l]}</a>
+            <a href="progress.html" style="color:inherit;text-decoration:underline">${{ ar: "دخول المندوبين", en: "Delegates login", fr: "Espace délégués" }[l]}</a>
             <span dir="ltr" style="font-size:12px">Designed & Developed By <b style="font-weight:600">Ali Hayek</b></span>
           </div>
         </footer>
