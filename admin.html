@@ -1,0 +1,53 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>لوحة التحكم</title>
+<style>
+body{margin:0;background:#f7f5ef;color:#17332a;font-family:Cairo,system-ui,sans-serif}header{background:#0e4032;color:#fff;padding:16px;text-align:center;font-weight:800}
+main{max-width:720px;margin:auto;padding:14px}input,select,textarea,button{font:inherit;box-sizing:border-box;padding:8px;border:1px solid #d5ddd7;border-radius:8px;background:#fff;color:#17332a;max-width:100%}
+input[type=text],textarea,.w{width:100%}button{cursor:pointer}.p{background:#0e4032;color:#fff;font-weight:700;width:100%;margin-top:14px}
+.card{background:#fff;border:1px solid #e2e6df;border-radius:12px;padding:10px;margin:8px 0;display:grid;gap:6px}details{margin:6px 0;border-inline-start:2px solid #c6a45a;padding-inline-start:8px}summary{cursor:pointer;padding:4px}
+</style></head><body><header>لوحة تحكم موقع الشعبة</header><main>
+<p style="text-align:center"><a href="index.html" target="_blank">فتح الموقع</a> · <a href="progress.html" target="_blank">لوحة التقدّم</a></p>
+<div class="card"><input id="repo" type="text" dir="ltr" placeholder="username/repo"><input id="tok" type="password" class="w" dir="ltr" placeholder="GitHub token"><select id="path"><option>index.html</option><option>progress.html</option></select><button id="load">دخول وتحميل الموقع</button></div>
+<select id="sec" class="w" hidden></select><div id="v"></div><details id="adv" hidden><summary>تعديلات متقدمة</summary><div class="card"><textarea id="from" placeholder="النص القديم" dir="auto"></textarea><textarea id="to" placeholder="النص الجديد" dir="auto"></textarea><button id="swap">بدّل النص بكل المطارح</button><label>بدّل الملف كلّه <input id="up" type="file" accept=".html"></label></div></details><button id="save" class="p" hidden>نشر على الموقع</button></main><script>
+const $=i=>document.getElementById(i);
+const TEXTS={ACADEMIC_YEAR:'السنة الدراسية',CLOSING_SLOGAN:'الشعار',LIBRARY_URL:'رابط المكتبة',CALCULATOR_URL:'رابط حاسبة المعدّل',GUIDE_URL:'رابط الدليل'};
+const NAMES={CUSTOM_CARDS:'خانات جديدة (أضف شو ما بدك)',SCHED:'البرنامج الأسبوعي',LU_FILES:'الملفات والمواد',EXAMS:'الامتحانات',DELEGATES:'مندوبو القاعات',GROUPS:'مجموعات الواتساب',BRANCH_REPS:'مندوبو الفرع',HEAD_REP:'رئيس القسم',CAL_EVENTS:'أحداث الرزنامة',CAL_SUMMARY:'ملخص الرزنامة',SCHED_NAMES:'أسماء المواد (فرنسي)',SCHED_NAMES_EN:'أسماء المواد (إنكليزي)',SCHED_BY_DOC:'المادة حسب الدكتور',COPY:'نصوص الموقع',REPS_TEXT:'نصوص المندوبين',OLD_EXAMS:'امتحانات سابقة',CREDITS:'أرصدة المواد',HALL_RESOURCES:'ملفات القاعات',FINALS_RESOURCES:'ملفات الفاينل',HALLS:'القاعات',PROGRESS_CONFIG:'رابط جدول التقدّم'};
+let src='',D={},dirty=new Set();
+function el(t,p,o={}){const e=Object.assign(document.createElement(t),o);p.append(e);return e}
+function end(s,i){let d=0;for(;i<s.length;i++){const c=s[i];if(c==='"'||c==="'"||c==='`'){for(i++;i<s.length&&s[i]!==c;i++)if(s[i]==='\\')i++}else if(c==='/'&&s[i+1]==='/')i=s.indexOf('\n',i);else if(c==='/'&&s[i+1]==='*')i=s.indexOf('*/',i)+1;else if('[{('.includes(c))d++;else if(']})'.includes(c)&&!--d)return i+1}return -1}
+function parse(){D={};for(const k in NAMES){const m=new RegExp('^[ \\t]*const '+k+'\\s*=\\s*(?=[\\[{])','m').exec(src);if(!m)continue;const a=m.index+m[0].length,b=end(src,a),t=src.slice(a,b);if(b<0||t.includes('${'))continue;
+try{let bad=false;const v=Function('return ('+t+')')();JSON.stringify(v,(k,x)=>{if(typeof x==='function'||x===undefined||x instanceof RegExp)bad=true;return x});if(!bad)D[k]={a,b,v}}catch(e){}}
+for(const k in TEXTS){const m=new RegExp('^([ \\t]*const '+k+'\\s*=\\s*)("(?:[^"\\\\\\n]|\\\\.)*")','m').exec(src);if(!m)continue;const a=m.index+m[1].length;D[k]={a,b:a+m[2].length,v:{'القيمة':Function('return '+m[2])()},text:true}}}
+const mark=k=>{dirty.add(k)};
+const blank=v=>Array.isArray(v)?v.map(blank):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,blank(x)])):typeof v==='number'?0:typeof v==='boolean'?false:'';
+const title=(v,i)=>(v&&typeof v==='object'?Object.values(v).filter(x=>typeof x!=='object').slice(0,3).join(' · '):String(v))||'#'+i;
+function node(box,obj,key,k){const v=obj[key];
+if(v===null||typeof v!=='object'){const i=el(typeof v==='boolean'?'input':'textarea',box,typeof v==='boolean'?{type:'checkbox',checked:v}:{value:v??'',rows:String(v).length>60?3:1,dir:'auto'});i.oninput=()=>{obj[key]=typeof v==='boolean'?i.checked:typeof v==='number'?Number(i.value):i.value;mark(k)};return}
+tree(box,v,k)}
+function tree(box,v,k){const arr=Array.isArray(v);let q;if(arr&&v.length>10)q=el('input',box,{type:'text',placeholder:'بحث...'});const list=el('div',box);
+const draw=()=>{list.textContent='';let n=0;for(const key of Object.keys(v)){if(q&&q.value&&!JSON.stringify(v[key]).toLowerCase().includes(q.value.toLowerCase()))continue;if(++n>40){el('p',list,{textContent:'استعمل البحث لتشوف الباقي.'});break}
+const d=el('details',list);el('summary',d,{textContent:(arr?'':key+': ')+title(v[key],+key+1||1),dir:'auto'});d.ontoggle=()=>{if(d.open&&d.children.length<2){node(d,v,key,k);if(arr)el('button',d,{textContent:'حذف',onclick:()=>{if(confirm('متأكد من الحذف؟')){v.splice(key,1);mark(k);draw()}}})}}}};
+if(q)q.oninput=draw;draw();const tpl=k==='CUSTOM_CARDS'&&v===D[k].v?{title:'',text:'',link:'',button:''}:k==='EXAMS'&&v===D[k].v?{sem:1,name:['','',''],start:'',end:'',done:false,file:'',fileEn:''}:v[0];if(arr&&tpl!==undefined)el('button',box,{textContent:'+ إضافة (بأول القائمة)',onclick:()=>{v.unshift(blank(tpl));mark(k);if(q)q.value='';draw()}})}
+function sched(box){const S=D.SCHED.v,h=el('select',box,{className:'w'}),day=el('select',box,{className:'w'}),list=el('div',box);S.forEach((x,i)=>h.add(new Option('القاعة '+x.h,i)));['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].forEach((x,i)=>day.add(new Option(x,i)));
+const draw=()=>{const R=S[h.value].d[day.value];list.textContent='';R.forEach((r,i)=>{const c=el('div',list,{className:'card'}),p=el('select',c);['08:00-09:40','09:55-11:35','11:50-13:30','13:40-15:10'].forEach((t,j)=>p.add(new Option(t,j+1)));p.value=r[0];p.onchange=()=>{r[0]=p.value;mark('SCHED')};
+[[1,'رمز المادة'],[2,'الدكتور']].forEach(([j,ph])=>{const t=el('input',c,{type:'text',value:r[j],placeholder:ph,dir:'auto'});t.oninput=()=>{r[j]=t.value;mark('SCHED')}});el('button',c,{textContent:'حذف الحصة',onclick:()=>{R.splice(i,1);mark('SCHED');draw()}})});
+el('button',list,{textContent:'+ إضافة حصة',onclick:()=>{R.push(['1','','']);mark('SCHED');draw()}})};h.onchange=day.onchange=draw;draw()}
+function show(){const k=$('sec').value,v=$('v');v.textContent='';k==='SCHED'?sched(v):tree(v,D[k].v,k)}
+let sha='',loaded='';
+async function gh(u,o={},raw){const r=await fetch('https://api.github.com/repos/'+$('repo').value.trim()+u,{...o,cache:'no-store',headers:{Authorization:'Bearer '+$('tok').value.trim(),Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+if(!r.ok)throw new Error(r.status===401?'المفتاح غلط أو منتهي':r.status===403?'المفتاح ما عنده صلاحية':r.status===404?'ما لقيت المستودع أو الملف':r.status===409?'الملف تغيّر من مكان تاني، حمّله من جديد':'خطأ '+r.status);return raw?r.text():r.json()}
+try{const g=location.hostname.match(/^([^.]+)\.github\.io$/);$('repo').value=localStorage.repo||(g?g[1]+'/'+(location.pathname.split('/').length>2?location.pathname.split('/')[1]:location.hostname):'');$('tok').value=localStorage.tok||''}catch(e){}
+$('load').onclick=async()=>{if((dirty.size||raw)&&!confirm('في تعديلات ما نشرتها، بدك تتجاهلها؟'))return;try{loaded=$('path').value;sha=(await gh('/contents/'+loaded)).sha;src=await gh('/git/blobs/'+sha,{},true);
+try{localStorage.repo=$('repo').value;localStorage.tok=$('tok').value}catch(e){}
+dirty.clear();raw=false;refresh()}catch(e){alert(e.message)}};
+$('sec').onchange=show;
+let raw=false;
+function refresh(){parse();$('sec').textContent='';for(const k in D)$('sec').add(new Option(NAMES[k]||TEXTS[k],k));const ok=Object.keys(D).length>0;$('sec').hidden=!ok;$('adv').hidden=$('save').hidden=false;$('v').textContent='';if(ok)show()}
+function replaceAll(t){try{for(const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])}catch(e){return alert('في خطأ بالكود، ما طبّقت التعديل: '+e.message)}src=t;dirty.clear();raw=true;refresh();alert('تمام. اكبس «نشر على الموقع» ليتطبّق.')}
+$('swap').onclick=()=>{const a=$('from').value,t=build(),n=t.split(a).length-1;if(!a||!n)return alert('ما لقيت هالنص');if(confirm('موجود '+n+' مرة. بتبدّلهم كلهم؟'))replaceAll(t.split(a).join($('to').value))};
+$('up').onchange=async()=>{const f=$('up').files[0];$('up').value='';if(f&&confirm('بتبدّل '+loaded+' كلّه بهالملف؟'))replaceAll(await f.text())};
+function build(){let out=src;[...dirty].sort((a,b)=>D[b].a-D[a].a).forEach(k=>{const{a,b,v,text}=D[k];out=out.slice(0,a)+JSON.stringify(text?v['القيمة']:v).replace(/</g,'\\u003c')+out.slice(b)});return out}
+$('save').onclick=async()=>{if(!dirty.size&&!raw)return alert('ما غيّرت شي بعد.');if(!confirm('بدك تنشر التعديلات على الموقع؟'))return;const btn=$('save');btn.disabled=true;
+try{const out=build(),content=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(new Blob([out]))});
+const res=await gh('/contents/'+loaded,{method:'PUT',body:JSON.stringify({message:'تعديل من لوحة التحكم',content,sha})});sha=res.content.sha;src=out;dirty.clear();raw=false;refresh();alert('تم النشر. خلال دقيقة أو دقايق بيتحدّث الموقع.')}catch(e){alert(e.message)}btn.disabled=false};
+onbeforeunload=e=>{if(dirty.size||raw)e.preventDefault()};
+</script></body></html>

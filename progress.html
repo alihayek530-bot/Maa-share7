@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><title>تقدّم القاعات</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap">
+<style>
+body{margin:0;background:#f7f6f0;color:#1d2b24;font:15px Cairo,sans-serif}h1{margin:0;padding:18px;background:#1e3f32;color:#fff;font-size:19px;text-align:center}
+main{max-width:640px;margin:auto;padding:14px}section{border-top:2px solid #1e3f32;margin-top:22px;padding-top:6px}h2{font-size:16px;margin:4px 0}
+input,select,textarea,button{box-sizing:border-box;width:100%;margin:5px 0;padding:11px;font:16px Cairo,sans-serif;border:1px solid #cdd6d0;border-radius:8px;background:#fff;color:inherit}
+button{background:#1e3f32;color:#fff;font-weight:700;cursor:pointer}button.del{background:#fff;color:#a32b20}textarea.code{direction:ltr;font:13px monospace;height:300px}
+.row{background:#fff;border:1px solid #cdd6d0;border-radius:10px;padding:8px;margin:10px 0}#msg{position:sticky;bottom:0;background:#fff3c4;padding:8px;text-align:center}#msg:empty{display:none}
+</style>
+<h1>لوحة التقدّم للمندوبين</h1><main>
+<select id="hall"></select><input id="pass" type="password" placeholder="كلمة سر قاعتك" dir="ltr"><button id="in" onclick="load()">دخول</button>
+<div id="ed" hidden><div id="list"></div><button class="del" onclick="add({});">+ شابتر جديد</button><button id="save" onclick="save()">احفظ تقدّم القاعة</button></div>
+<div id="msg" role="status"></div><p style="text-align:center"><a href="index.html">→ رجوع للموقع</a></p></main>
+<script>
+const API="https://script.google.com/macros/s/AKfycbxPkTBxr7NataMBuUi8efs-mZMydCTTo7PA22k_hhQwlmBirCiVX4whg1iCZtaKxczy/exec";
+const $=id=>document.getElementById(id), say=t=>$("msg").textContent=t;
+let hall="",pass="";
+for(const h of ["A","B","C","D","E","F","G","A2"])$("hall").add(new Option("القاعة "+h,h));
+async function call(body){
+  const j=await(await fetch(API,{method:"POST",body:JSON.stringify(body)})).json();
+  if(j.error)throw Error(j.error); return j;
+}
+function add(r){
+  const d=document.createElement("div");d.className="row";
+  d.innerHTML='<input name="code" placeholder="رمز المادة (B1100)" dir="ltr"><input name="subject" placeholder="المادة"><input name="chapter" placeholder="الشابتر"><select name="status"><option value="">لسا</option><option>عم نشتغل فيه</option><option>خلص</option></select><input name="note" placeholder="ملاحظة"><button class="del">احذف</button>';
+  for(const e of d.querySelectorAll("[name]"))e.value=r[e.name]||"";
+  d.querySelector("button").onclick=()=>confirm("تحذف هالشابتر؟")&&d.remove();
+  $("list").append(d);
+}
+async function load(){
+  try{say("عم يتحمّل…");hall=$("hall").value;pass=$("pass").value;
+    const j=await call({hall,pass});$("list").replaceChildren();j.rows.forEach(add);$("ed").hidden=false;say("إنت عم تعدّل القاعة "+hall);
+  }catch(e){$("ed").hidden=true;say("ما مشي الحال: "+e.message)}
+}
+$("hall").onchange=()=>{$("ed").hidden=true;$("pass").value=""};
+async function save(){
+  const rows=[...$("list").children].map(d=>Object.fromEntries([...d.querySelectorAll("[name]")].map(e=>[e.name,e.value.trim()])));
+  try{$("save").disabled=true;say("عم ينحفظ…");await call({hall,pass,rows});say("انحفظ تقدّم القاعة "+hall)}
+  catch(e){say("ما انحفظ: "+e.message)}finally{$("save").disabled=false}
+}
+</script></html>
