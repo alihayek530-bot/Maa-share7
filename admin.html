@@ -54,15 +54,15 @@ const pre='<base href="'+new URL('index.html',location.href).href+'"><script>his
 f.srcdoc=build().replace(/<head[^>]*>/i,m=>m+pre)}
 const norm=s=>String(s).replace(/\s+/g,' ').trim();
 function openSec(k){$('sec').value=k;setLive(false);show()}
-function edit(t,x){if(t.closest('.empty-ann,article:has(h3[dir=auto])'))return openSec('ANNOUNCEMENTS');
+function edit(t,x){if(t.closest('.empty-ann'))return openSec('ANNOUNCEMENTS');
 const text=norm(t.textContent),href=x&&x.getAttribute('href'),hits=[];
 const walk=(o,k,path)=>{for(const key in o){const v=o[key];if(v&&typeof v==='object')walk(v,k,path+' › '+(LBL[key]||key));else if(typeof v==='string'&&v){const s=norm(v),rank=s===text||v===href?0:(s.length>3&&text.includes(s))||(text.length>3&&s.includes(text))?1:-1;if(rank>=0)hits.push({rank,o,key,k,path:path+' › '+(LBL[key]||key)})}}};
 for(const k in D)walk(D[k].v,k,NAMES[k]||TEXTS[k]);hits.sort((a,b)=>a.rank-b.rank);
 const list=hits.length&&hits[0].rank===0?hits.filter(h=>h.rank===0):hits;
-if(!list.length&&text.length<3)return;const p=$('pop');p.textContent='';p.hidden=false;const inputs=[];
+const p=$('pop');p.textContent='';p.hidden=false;const inputs=[];el('button',p,{textContent:'🎨 الشكل (لون، حجم، إطار)',onclick:()=>look(t)});
 for(const h of list.slice(0,6)){el('small',p,{textContent:h.path});inputs.push([h,el('textarea',p,{value:h.o[h.key],dir:'auto'})]);el('button',p,{textContent:'فتح القسم كامل',onclick:()=>openSec(h.k)})}
-let free;if(!list.length){el('small',p,{textContent:'نص مكتوب جوّا الكود'});free=el('textarea',p,{value:text,dir:'auto'})}
-el('button',p,{textContent:'تطبيق',className:'p',onclick:()=>{if(free){if(free.value===text)return;const s=build(),n=s.split(text).length-1;if(!n)return alert('هالنص مركّب من أكتر من قطعة. كبوس على جزء أصغر منه.');if(confirm('النص موجود '+n+' مرة بالكود. بتبدّلهم كلهم؟'))replaceAll(s.split(text).join(free.value))}else{let c=false;for(const[h,i]of inputs)if(i.value!==h.o[h.key]){h.o[h.key]=i.value;mark(h.k);c=true}if(c){show();paint()}p.hidden=true}}});
+let free;if(!list.length&&text.length>2&&text.length<300){el('small',p,{textContent:'نص مكتوب جوّا الكود'});free=el('textarea',p,{value:text,dir:'auto'})}
+el('button',p,{textContent:'تطبيق',className:'p',onclick:()=>{if(!free&&!list.length){p.hidden=true}else if(free){if(free.value===text)return;const s=build(),n=s.split(text).length-1;if(!n)return alert('هالنص مركّب من أكتر من قطعة. كبوس على جزء أصغر منه.');if(confirm('النص موجود '+n+' مرة بالكود. بتبدّلهم كلهم؟'))replaceAll(s.split(text).join(free.value))}else{let c=false;for(const[h,i]of inputs)if(i.value!==h.o[h.key]){h.o[h.key]=i.value;mark(h.k);c=true}if(c){show();paint()}p.hidden=true}}});
 el('button',p,{textContent:'إغلاق',onclick:()=>p.hidden=true})}
 for(const[id,v]of[['mEdit',true],['mGo',false]])$(id).onclick=()=>{editing=v;$('pop').hidden=true;$('mEdit').className=v?'on':'';$('mGo').className=v?'':'on'};
 $('addAnn').onclick=()=>{if(!D.ANNOUNCEMENTS)return alert('ارفع index.html الجديد أول.');D.ANNOUNCEMENTS.v.unshift({title:'',text:'',link:'',button:'',image:'',style:'green',hall:''});mark('ANNOUNCEMENTS');openSec('ANNOUNCEMENTS');const d=$('v').querySelector('details');if(d)d.open=true};
@@ -102,14 +102,34 @@ const walk=(o,k,path)=>{for(const key in o){const x=o[key];if(n>=30)return;if(x&
 for(const k in D)walk(D[k].v,k,NAMES[k]||TEXTS[k]);if(!n)el('p',box,{textContent:'ما في نتائج. جرّب «تعديلات متقدمة».'})}
 $('all').oninput=find;
 let raw=false;
-const BTN='${web(a.link) ? `<p><a href="${esc(a.link)}" target="_blank" rel="noopener" style="display:inline-block;padding:10px 24px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid ${a.style === "gold" ? "#c6a45a;background:#c6a45a;color:#08291f" : a.style === "outline" ? "currentColor;color:inherit" : "#0e4032;background:#0e4032;color:#fff"}">${esc(a.button || "فتح")}</a></p>` : ""}';
-function upgrade(){if(loaded!=='index.html')return;const s=src.replace(/\$\{web\(a\.link\) \? `<p><a [^`]*`\s*: ""\}/,()=>BTN).replace('${web(a.image) ?','${web(a.image) || /^data:image\\//.test(a.image || "") ?');if(s!==src){src=s;raw=true}}
-function refresh(){upgrade();parse();D.ANNOUNCEMENTS?.v.forEach(x=>x.style??='green');$('sec').textContent='';for(const k in D)$('sec').add(new Option(NAMES[k]||TEXTS[k],k));const ok=Object.keys(D).length>0;$('sec').hidden=$('all').hidden=!ok;$('all').value='';$('found').textContent='';$('adv').hidden=$('save').hidden=false;$('v').textContent='';if(ok)show();$('sec').hidden=true;setLive(live);stat();document.body.classList.add('in')}
+const BTN='${web(a.link) ? `<p><a class="ann-btn" href="${esc(a.link)}" target="_blank" rel="noopener" style="display:inline-block;padding:10px 24px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid ${a.style === "gold" ? "#c6a45a;background:#c6a45a;color:#08291f" : a.style === "outline" ? "currentColor;color:inherit" : "#0e4032;background:#0e4032;color:#fff"}">${esc(a.button || "فتح")}</a></p>` : ""}';
+function upgrade(){if(loaded!=='index.html')return;let s=src.replace(/\$\{web\(a\.link\) \? `<p><a [^`]*`\s*: ""\}/,()=>BTN).replace('${web(a.image) ?','${web(a.image) || /^data:image\\//.test(a.image || "") ?');s=s.replace('<article style="','<article class="ann-box" style="');if(s!==src){src=s;raw=true}}
+function refresh(){upgrade();try{ST=JSON.parse(decodeURIComponent(src.match(STRE)?.[1]||'%7B%7D'))}catch(e){ST={}}parse();D.ANNOUNCEMENTS?.v.forEach(x=>x.style??='green');$('sec').textContent='';for(const k in D)$('sec').add(new Option(NAMES[k]||TEXTS[k],k));const ok=Object.keys(D).length>0;$('sec').hidden=$('all').hidden=!ok;$('all').value='';$('found').textContent='';$('adv').hidden=$('save').hidden=false;$('v').textContent='';if(ok)show();$('sec').hidden=true;setLive(live);stat();document.body.classList.add('in')}
 $('back').onclick=()=>document.body.classList.remove('in');
 function replaceAll(t){try{for(const m of t.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])}catch(e){return alert('في خطأ بالكود، ما طبّقت التعديل: '+e.message)}src=t;dirty.clear();raw=true;refresh();alert('تمام. اكبس «نشر على الموقع» ليتطبّق.')}
 $('swap').onclick=()=>{const a=$('from').value,t=build(),n=t.split(a).length-1;if(!a||!n)return alert('ما لقيت هالنص');if(confirm('موجود '+n+' مرة. بتبدّلهم كلهم؟'))replaceAll(t.split(a).join($('to').value))};
 $('up').onchange=async()=>{const f=$('up').files[0];$('up').value='';if(f&&confirm('بتبدّل '+loaded+' كلّه بهالملف؟'))replaceAll(await f.text())};
-function build(){let out=src;[...dirty].sort((a,b)=>D[b].a-D[a].a).forEach(k=>{const{a,b,v,text}=D[k];out=out.slice(0,a)+JSON.stringify(text?v['القيمة']:v).replace(/</g,'\\u003c')+out.slice(b)});return out}
+let ST={};
+const STRE=/<style id="adm-style" data-r="([^"]*)">[\s\S]*?<\/style>/;
+const css=()=>Object.entries(ST).map(([s,r])=>s+'{'+Object.entries(r).map(([k,v])=>k+':'+v+' !important').join(';')+'}').join('');
+const styleTag=()=>Object.keys(ST).length?'<style id="adm-style" data-r="'+encodeURIComponent(JSON.stringify(ST))+'">'+css()+'</style>':'';
+function sel(e){const c=[...e.classList].filter(n=>/^[A-Za-z][\w-]*$/.test(n)&&!/active|open|selected/.test(n));if(c.length)return e.tagName.toLowerCase()+'.'+c.join('.');return e.parentElement&&e.parentElement!==e.ownerDocument.body?sel(e.parentElement)+'>'+e.tagName.toLowerCase():e.tagName.toLowerCase()}
+function live_(){const d=$('fr').contentDocument;let s=d.getElementById('adm-style');if(!s){s=d.createElement('style');s.id='adm-style';d.head.append(s)}s.textContent=css();raw=true;stat()}
+function look(e){const p=$('pop'),s=sel(e),d=e.ownerDocument;p.textContent='';p.hidden=false;
+el('b',p,{textContent:'الشكل (بينطبّق على كل العناصر المشابهة: '+d.querySelectorAll(s).length+')'});
+if(e.parentElement&&e.parentElement!==d.body)el('button',p,{textContent:'⬆️ اختار الصندوق الأكبر',onclick:()=>look(e.parentElement)});
+const now=ST[s]||{},set=(k,v)=>{(ST[s]??={})[k]=v;live_()};
+const field=(label,type,o,fn)=>{const w=el('label',p,{className:'f'});el('span',w,{textContent:label});const i=el(type==='select'?'select':'input',w);if(type!=='select')i.type=type;if(o.list)for(const[v,n]of o.list)i.add(new Option(n,v));else Object.assign(i,o);i.oninput=()=>fn(i.value)};
+for(const[k,n]of[['background','لون الخلفية'],['color','لون الكتابة']])field(n,'color',{value:now[k]||'#0e4032'},v=>set(k,v));
+const cs=d.defaultView.getComputedStyle(e);
+field('حجم الكتابة','range',{min:10,max:34,value:parseInt(now['font-size']||cs.fontSize)},v=>set('font-size',v+'px'));
+field('حجم الزر / الصندوق','range',{min:0,max:32,value:parseInt(now.padding||cs.paddingTop)||8},v=>set('padding',v+'px '+v*2+'px'));
+field('سماكة الإطار','range',{min:0,max:8,value:parseInt(now['border-width']||cs.borderTopWidth)},v=>{set('border-style','solid');set('border-width',v+'px')});
+field('لون الإطار','color',{value:now['border-color']||'#c6a45a'},v=>{set('border-style','solid');if(!ST[s]['border-width'])set('border-width','2px');set('border-color',v)});
+field('الشكل','select',{list:[['','اختار'],['0px','مربّع'],['12px','زوايا ناعمة'],['999px','مدوّر']]},v=>v&&set('border-radius',v));
+el('button',p,{textContent:'رجّع الشكل الأصلي',onclick:()=>{delete ST[s];live_();p.hidden=true}});
+el('button',p,{textContent:'تم',className:'p',onclick:()=>p.hidden=true})}
+function build(){let out=src;[...dirty].sort((a,b)=>D[b].a-D[a].a).forEach(k=>{const{a,b,v,text}=D[k];out=out.slice(0,a)+JSON.stringify(text?v['القيمة']:v).replace(/</g,'\\u003c')+out.slice(b)});const tag=styleTag();out=STRE.test(out)?out.replace(STRE,()=>tag):tag?out.replace('</head>',()=>tag+'</head>'):out;return out}
 $('save').onclick=async()=>{if(!dirty.size&&!raw)return alert('ما غيّرت شي بعد.');if(!confirm('بدك تنشر التعديلات على الموقع؟'))return;const btn=$('save');btn.disabled=true;
 try{const out=build(),content=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.readAsDataURL(new Blob([out]))});
 const res=await gh('/contents/'+loaded,{method:'PUT',body:JSON.stringify({message:'تعديل من لوحة التحكم',content,sha})});sha=res.content.sha;src=out;dirty.clear();raw=false;refresh();alert('تم النشر. خلال دقيقة أو دقايق بيتحدّث الموقع.')}catch(e){alert(e.message)}btn.disabled=false};
