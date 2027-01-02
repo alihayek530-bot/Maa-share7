@@ -37,7 +37,7 @@ body.popping.live header,body.popping.live nav,body.popping.live #tools,body.pop
 </style></head><body><header><b>لوحة تحكم موقع الشعبة</b><span><a href="index.html" target="_blank">فتح الموقع</a><a href="progress.html" target="_blank">لوحة التقدّم</a></span></header>
 <div id="login"><b>تسجيل الدخول</b><input id="repo" type="text" dir="ltr" placeholder="username/repo" aria-label="المستودع"><input id="tok" type="password" dir="ltr" placeholder="GitHub token" aria-label="المفتاح"><select id="path" aria-label="الملف"><option>index.html</option><option>progress.html</option></select><button id="load">دخول وتحميل الموقع</button></div>
 <div id="app"><nav id="nav"></nav><main><div id="live"><div id="tools"><button id="mEdit" class="on">✏️ كبوس لتعدّل</button><button id="mGo">👆 تنقّل بالموقع</button><button id="addAnn">📢 إعلان جديد</button></div><iframe id="fr" title="الموقع"></iframe></div><div id="pop" hidden></div><h1 id="head"></h1><input id="all" type="text" dir="auto" placeholder="🔍 فتّش بكل الموقع عن أي كلمة وعدّلها" hidden><div id="found"></div><select id="sec" hidden></select><div id="v"></div><details id="adv" hidden><summary>تعديلات متقدمة</summary><div class="card"><textarea id="from" placeholder="النص القديم" dir="auto"></textarea><textarea id="to" placeholder="النص الجديد" dir="auto"></textarea><button id="swap">بدّل النص بكل المطارح</button><label>بدّل الملف كلّه <input id="up" type="file" accept=".html"></label></div></details></main></div>
-<dialog id="rep"><b>🖼️ تقرير الشرح</b><select id="rh"><option value="">كل القاعات</option></select><select id="rm"><option value="week">الجديد هالأسبوع</option><option value="all">من أول السنة: منجز ومتبقي</option></select><select id="rf" aria-label="الخط"></select><select id="rt" aria-label="الألوان"><option value="#0e4032,#c6a45a,#fbfaf6,#14281f,#8a6d24">أخضر وذهبي</option><option value="#12315c,#e0a526,#f7f9fc,#14213a,#8a5a00">كحلي</option><option value="#7a1f2b,#d9b36c,#fdf8f4,#2b1416,#7a1f2b">خمري</option><option value="#08130f,#c6a45a,#10201a,#f2efe6,#dfc27d">غامق</option></select><select id="rz" aria-label="حجم الكتابة"><option value="0.85">كتابة صغيرة</option><option value="1" selected>كتابة وسط</option><option value="1.2">كتابة كبيرة</option></select><label class="f">العنوان<input type="text" id="r1" value="شعبة كلية العلوم – الفرع الأول"></label><label class="f">تحت العنوان (فاضي = تلقائي)<input type="text" id="r2"></label><label class="f">ملاحظة إضافية<textarea id="rn" rows="2"></textarea></label><button id="go" class="p">طلّع الصورة</button><div>بصورة أول السنة اعرض: <label style="display:inline-block;margin-inline-end:14px"><input type="checkbox" id="sd" checked> منجز</label><label style="display:inline-block;margin-inline-end:14px"><input type="checkbox" id="sp" checked> قيد الشغل</label><label style="display:inline-block;margin-inline-end:14px"><input type="checkbox" id="sl" checked> متبقي</label></div><button id="year">📊 صورة من أول السنة</button><p id="rs"></p><button id="dl" hidden>حفظ / مشاركة الصورة</button><img id="ri" hidden alt="تقرير الشرح"><button onclick="rep.close()">إغلاق</button></dialog>
+<dialog id="rep"><b>🖼️ تقرير الشرح</b><select id="rh"><option value="">كل القاعات</option></select><select id="rm"><option value="week">شرح الأسبوع (من الإثنين)</option><option value="day">شرح يوم محدّد</option><option value="all">من أول السنة: منجز ومتبقي</option></select><select id="rf" aria-label="الخط"></select><select id="rt" aria-label="الألوان"><option value="#0e4032,#c6a45a,#fbfaf6,#14281f,#8a6d24">أخضر وذهبي</option><option value="#12315c,#e0a526,#f7f9fc,#14213a,#8a5a00">كحلي</option><option value="#7a1f2b,#d9b36c,#fdf8f4,#2b1416,#7a1f2b">خمري</option><option value="#08130f,#c6a45a,#10201a,#f2efe6,#dfc27d">غامق</option><option value="custom">ألواني الخاصة</option></select><label class="f">لون الخلفية (مع ألواني الخاصة)<input type="color" id="c1" value="#1a3260"></label><label class="f">لون الزينة<input type="color" id="c2" value="#e0a526"></label><select id="rz" aria-label="حجم الكتابة"><option value="0.85">كتابة صغيرة</option><option value="1" selected>كتابة وسط</option><option value="1.2">كتابة كبيرة</option></select><label class="f">العنوان<input type="text" id="r1" value="شعبة كلية العلوم – الفرع الأول"></label><label class="f">تحت العنوان (فاضي = تلقائي)<input type="text" id="r2"></label><label class="f">ملاحظة إضافية<textarea id="rn" rows="2"></textarea></label><button id="go" class="p">طلّع الصورة</button><div>بصورة أول السنة اعرض: <label style="display:inline-block;margin-inline-end:14px"><input type="checkbox" id="sd" checked> منجز</label><label style="display:inline-block;margin-inline-end:14px"><input type="checkbox" id="sp" checked> قيد الشغل</label><label style="display:inline-block;margin-inline-end:14px"><input type="checkbox" id="sl" checked> متبقي</label></div><label class="f">تاريخ الشرح<input type="date" id="rd"></label><button id="today" hidden>🗓️ صورة شرح اليوم</button><button id="wkb" hidden>📅 صورة شرح الأسبوع</button><button type="button" onclick="openDayImg()">🖼️ صورة الشرح (يوم / أسبوع)</button><button id="year">📊 صورة من أول السنة</button><button id="left">⏳ شو باقي لنا</button><p id="rs"></p><button id="dl" hidden>حفظ / مشاركة الصورة</button><img id="ri" hidden alt="تقرير الشرح"><button onclick="rep.close()">إغلاق</button></dialog>
 <div id="bar"><span id="stat"></span><span><button id="undo" disabled>↩️ خطوة لورا</button> <button id="back">تغيير الملف أو الحساب</button> <button id="save" class="p" hidden>نشر على الموقع</button></span></div><script>
 const $=i=>document.getElementById(i);
 const TEXTS={ACADEMIC_YEAR:'السنة الدراسية',CLOSING_SLOGAN:'الشعار',LIBRARY_URL:'رابط المكتبة',CALCULATOR_URL:'رابط حاسبة المعدّل',GUIDE_URL:'رابط الدليل'};
@@ -168,8 +168,8 @@ try{const out=build(),content=await new Promise(ok=>{const r=new FileReader();r.
 const res=await gh('/contents/'+loaded,{method:'PUT',body:JSON.stringify({message:'تعديل من لوحة التحكم',content,sha})});sha=res.content.sha;src=out;saved=out;dirty.clear();raw=false;refresh();alert('تم النشر. خلال دقيقة أو دقايق بيتحدّث الموقع.')}catch(e){alert(e.message)}btn.disabled=false};
 const HS=['A','B','C','D','E','F','G','A2'];HS.forEach(h=>$('rh').add(new Option('القاعة '+h,h)));
 const csv=t=>{const R=[[]];let c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x!=='"')c+=x;else if(t[i+1]==='"'){c+='"';i++}else q=false}else if(x==='"')q=true;else if(x===','){R.at(-1).push(c);c=''}else if(x==='\n'){R.at(-1).push(c);c='';R.push([])}else if(x!=='\r')c+=x}R.at(-1).push(c);return R};
-async function hallRows(h){const s=D.PROGRESS_CONFIG?.v.sheet||'',id=(s.match(/\/d\/([\w-]+)/)||[0,s.trim()])[1];const r=await fetch('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(h)+'&t='+Date.now());if(!r.ok||!(r.headers.get('content-type')||'').includes('csv'))throw new Error('ما قدرت إقرا جدول التقدّم');
-return csv(await r.text()).slice(1).map(r=>r.map(v=>v.trim())).filter(r=>r[3]&&(!r[0]||r[0]===h)).map(r=>({code:r[1],subject:r[2],chapter:r[3],status:r[4]||'',note:r[5]||''}))}
+async function hallRows(h){const s=D.PROGRESS_CONFIG?.v.sheet||'';if(!s)throw new Error('حط رابط جدول التقدّم أول: من القائمة «رابط جدول التقدّم»');const id=(s.match(/\/d\/([\w-]+)/)||[0,s.trim()])[1];const r=await fetch('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(h)+'&t='+Date.now());if(!r.ok||!(r.headers.get('content-type')||'').includes('csv'))throw new Error('ما قدرت إقرا جدول التقدّم');
+return csv(await r.text()).slice(1).map(r=>r.map(v=>v.trim())).filter(r=>r[3]&&(!r[0]||r[0]===h)).map(r=>({code:r[1],subject:r[2],chapter:r[3],status:r[4]||'',note:(r[5]||'').replace(/\s*⟦.*⟧$/,''),log:(()=>{try{return JSON.parse(r[5].match(/⟦(.*)⟧$/)[1])}catch(e){return{}}})(),date:((v) => { const m = String(v || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""; })(r[6])}))}
 const key=r=>[r.code,r.subject,r.chapter].join('|'),halls=()=>$('rh').value?[$('rh').value]:HS;
 const J=k=>{try{return JSON.parse(localStorage[k])}catch(e){return null}};
 // الأسبوع بيبلّش الإثنين، وآخر صورة بأسبوع سابق هي نقطة المقارنة تلقائياً
@@ -188,15 +188,25 @@ const RIDS=['rf','rt','rz','r1','r2'];
 for(const id of RIDS)$(id).onchange=()=>{try{localStorage['st_'+id]=$(id).value}catch(e){}if(!$('ri').hidden)$('go').onclick()};
 for(const id of RIDS)try{if(localStorage['st_'+id]!==undefined)$(id).value=localStorage['st_'+id]}catch(e){}
 async function loadFont(f){const id='g'+f.replace(/ /g,'');if(!$(id))await new Promise(ok=>el('link',document.head,{id,rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+':wght@400;700&display=swap',onload:ok,onerror:ok}));try{await Promise.all(['400','700'].map(w=>document.fonts.load(w+' 30px "'+f+'"','ابج ABC')))}catch(e){}}
-$('year').onclick=()=>{$('rm').value='all';$('go').onclick()};
+const custom=()=>{$('rt').querySelector('[data-c]').value=[$('c1').value,$('c2').value,'#fbfaf6','#14281f','#8a6d24'].join()};
+{const o=$('rt').options[$('rt').options.length-1];o.dataset.c=1;custom();try{for(const id of ['c1','c2'])if(localStorage['st_'+id])$(id).value=localStorage['st_'+id];custom();if(localStorage.st_custom==='1')o.selected=true}catch(e){}}
+for(const id of ['c1','c2','rt'])$(id).addEventListener('change',()=>{if(id!=='rt'){custom();$('rt').querySelector('[data-c]').selected=true}try{if(id!=='rt')localStorage['st_'+id]=$(id).value;localStorage.st_custom=$('rt').selectedOptions[0].dataset.c?'1':'0'}catch(e){}if(id!=='rt'&&!$('ri').hidden)$('go').onclick()});
+const pick=(d,p,l)=>{$('sd').checked=d;$('sp').checked=p;$('sl').checked=l;$('rm').value='all';$('go').onclick()};
+$('rd').value=new Date().toLocaleDateString('en-CA');
+$('today').onclick=()=>{$('rm').value='day';$('go').onclick()};
+$('rd').onchange=()=>{if(!$('ri').hidden)$('go').onclick()};
+$('wkb').onclick=()=>{$('rm').value='week';$('go').onclick()};
+$('left').onclick=()=>pick(false,true,true);
+$('year').onclick=()=>pick(true,true,true);
 const kind=r=>r.status==='خلص'?'sd':r.status?'sp':'sl';
 for(const id of ['sd','sp','sl']){try{if(localStorage['st_'+id]==='0')$(id).checked=false}catch(e){}$(id).onchange=()=>{try{localStorage['st_'+id]=$(id).checked?'1':'0'}catch(e){}if(!$('ri').hidden)$('go').onclick()}}
 $('rm').onchange=()=>{if(!$('ri').hidden)$('go').onclick()};
-$('go').onclick=async()=>{const week=$('rm').value==='week';$('rs').textContent='عم يتحضّر…';$('ri').hidden=$('dl').hidden=true;
-try{const groups=[],first=[],snaps=[];for(const h of halls()){const b=base(h),all=await hallRows(h);snaps.push([h,all]);if(week&&!b)first.push(h);const rows=all.filter(r=>!week||r.status&&(!b||b[key(r)]!==r.status));if(rows.length)groups.push([h,rows])}
+$('go').onclick=async()=>{const week=$('rm').value!=='all',wk=$('rm').value==='week',dd=$('rd').value;$('rs').textContent='عم يتحضّر…';$('ri').hidden=$('dl').hidden=true;
+try{const groups=[],first=[],snaps=[];for(const h of halls()){const b=base(h),all=await hallRows(h);snaps.push([h,all]);const m=new Date(dd+'T12:00Z');m.setUTCDate(m.getUTCDate()-(m.getUTCDay()+6)%7);const from=m.toISOString().slice(0,10);m.setUTCDate(m.getUTCDate()+6);const to=m.toISOString().slice(0,10);
+const rows=(!week?all:all.flatMap(r=>{const d=Object.keys(r.log).filter(d=>wk?d>=from&&d<=to:d===dd).sort().pop();return d?[{...r,status:r.log[d]}]:[]})).sort((a,b)=>a.code.localeCompare(b.code));if(rows.length)groups.push([h,rows])}
 const note=first.length?'أول مرة للقاعات: '+first.join('، ')+'، فطلع كل المشروح. من الأسبوع الجاي بيطلع الجديد لحاله.':'';
 if(!week&&!groups.some(g=>g[1].some(r=>$(kind(r)).checked))){$('rs').textContent='ما في فصول حسب اختيارك.';return}
-if(!groups.length){snaps.forEach(a=>remember(...a));$('rs').textContent=week?'ما في شي جديد هالأسبوع.':'ما في فصول بالجدول.';return}
+if(!groups.length){if(wk)snaps.forEach(a=>remember(...a));$('rs').textContent=wk?'ما انضاف شي لشرح هالأسبوع.':week?'ما في شرح مسجّل بهالتاريخ.':'ما في فصول بالجدول.';return}
 const font=$('rf').value,[C1,C2,BG,INK,SUB]=$('rt').value.split(','),Z=+$('rz').value,dark=BG==='#10201a';await loadFont(font);
 const W=1080,c=document.createElement('canvas'),x=c.getContext('2d'),f=(w,n)=>x.font=w+' '+Math.round(n)+'px "'+font+'",sans-serif';
 const wrap=(t,w,n,max)=>{f(w,n);const out=[];out.key=t;t=OV[t]??t;let l='';for(const p of t.split(/\s+/)){if(l&&x.measureText(l+' '+p).width>max){out.push(l);l=p}else l=l?l+' '+p:p}out.push(l);return out};
@@ -223,9 +233,9 @@ for(const [X,Y] of [[W,0],[0,H]]){const g=x.createRadialGradient(X,Y,0,X,Y,900);
 dot(145,135,84,C2);dot(145,135,78,'#fff');
 const m=src.match(/const LOGO_SRC\s*=\s*["'`]([^"'`]+)/);if(m){const img=new Image();img.crossOrigin='anonymous';img.src=m[1];try{await img.decode();x.save();x.beginPath();x.arc(145,135,72,0,7);x.clip();x.drawImage(img,73,63,144,144);x.restore()}catch(e){}}
 text($('r1').value,W-60,145,gold,400,30,720);
-text(week?'شرح هذا الأسبوع':'من أول السنة',W-60,285,'#fff',700,86,W-120);
+text(week?(wk?'شرح هذا الأسبوع':dd===new Date().toLocaleDateString('en-CA')?'شرح اليوم':'شرح اليوم المحدّد'):$('sd').checked?'من أول السنة':'شو باقي لنا',W-60,285,'#fff',700,86,W-120);
 x.fillStyle=C2;x.fillRect(W-180,318,120,5);
-text($('r2').value||(groups.length===1?'القاعة '+groups[0][0]+'  |  ':'')+new Date().toLocaleDateString('ar-LB',{day:'numeric',month:'long',year:'numeric'}),W-60,374,'#dbe6e0',400,31,W-120);
+text($('r2').value||(groups.length===1?'القاعة '+groups[0][0]+'  |  ':'')+(week?new Date(dd+'T12:00'):new Date()).toLocaleDateString('ar-LB',{day:'numeric',month:'long',year:'numeric'}),W-60,374,'#dbe6e0',400,31,W-120);
 let y=top;const cuts=[];
 for(const it of items){cuts.push(y-14);
 if(it.stats){fill(50,y,W-100,it.h,34,'rgba(255,255,255,.09)');const w=(W-100)/it.stats.length;it.stats.forEach((q,i)=>{const X=W-50-(i+.5)*w;if(i){x.fillStyle='rgba(255,255,255,.18)';x.fillRect(W-50-i*w,y+30,2,it.h-60)}text(String(q.v),X,y+84,gold,700,62,w-30,'center');text(q.l,X,y+124,'#fff',400,27,w-30,'center')})}
@@ -249,7 +259,56 @@ text('خدمتكم شرفٌ لنا',W/2,F+185,gold,700,54,900,'center','');
 blob=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!blob)throw new Error('الصورة كبيرة كتير، جرّب قاعة وحدة.');
 // الصورة الطويلة بتنقسم لصور، لأن واتساب بيصغّر الطويلة كتير
 pages=[];for(let a=0;a<H;){let b=H;if(H-a>1920)b=cuts.filter(v=>v>a+600&&v<=a+1920).pop()||a+1920;const p=document.createElement('canvas');p.width=c.width;p.height=Math.round((b-a)*k);p.getContext('2d').drawImage(c,0,-Math.round(a*k));pages.push(await new Promise(ok=>p.toBlob(ok,'image/png')));a=b}
-URL.revokeObjectURL($('ri').src);$('ri').src=URL.createObjectURL(blob);$('ri').hidden=$('dl').hidden=false;$('rs').textContent=note+(k<1.5?' الصورة طويلة كتير، اختار قاعة وحدة لتطلع أوضح.':'');snaps.forEach(a=>remember(...a))}catch(e){$('rs').textContent=e.message}};
+URL.revokeObjectURL($('ri').src);$('ri').src=URL.createObjectURL(blob);$('ri').hidden=$('dl').hidden=false;$('rs').textContent=note+(k<1.5?' الصورة طويلة كتير، اختار قاعة وحدة لتطلع أوضح.':'');if(wk)snaps.forEach(a=>remember(...a))}catch(e){$('rs').textContent=e.message}};
 $('dl').onclick=async()=>{const files=pages.map((b,i)=>new File([b],'sharh-'+(i+1)+'.png',{type:'image/png'}));if(navigator.canShare?.({files}))return navigator.share({files}).catch(()=>{});for(const f of files){const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}};
 onbeforeunload=e=>{if(dirty.size||raw)e.preventDefault()};
-</script></body></html>
+</script><script>
+(()=>{const dlg=document.createElement('dialog');dlg.style.cssText='width:min(520px,94vw);max-height:92vh;border:2px solid #0e4032;border-radius:16px;padding:14px;direction:rtl';
+const K='day_img',def={kind:'day',title:'',head:'شعبة كلية العلوم – الفرع الأول',note:'',font:'Cairo',style:'card',size:'1',bg:'#0e4032',ac:'#dfc27d',paper:'#fbfaf6',ink:'#14251e'};
+let o={...def};try{Object.assign(o,JSON.parse(localStorage[K]))}catch(e){}
+const local=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Beirut'});
+const sel=(k,l,a)=>`<label>${l}<select data-k="${k}">${a.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`,inp=(k,l,t='text')=>`<label>${l}<input data-k="${k}" type="${t}"></label>`;
+dlg.innerHTML='<style>.di label{display:grid;gap:3px;margin:6px 0;font-weight:700;font-size:13px}.di input,.di select,.di button{font:inherit;width:100%;box-sizing:border-box;padding:7px;border-radius:8px;margin:0}.di input[type=color]{height:40px;padding:2px}.di button{margin-top:8px}.di img{width:100%;margin-top:8px}</style><div class="di">'+
+sel('kind','شو بالصورة',[['day','شرح يوم'],['week','شرح أسبوع']])+'<label>التاريخ<input type="date" class="dt"></label>'+inp('head','اسم الشعبة')+inp('title','العنوان (فاضي = تلقائي)')+inp('note','ملاحظة بالأسفل')+
+sel('style','الديزاين',[['card','كروت'],['line','خط جانبي'],['plain','بسيط']])+sel('font','الخط',['Cairo','Tajawal','Almarai','Changa','El Messiri','Amiri'].map(f=>[f,f]))+sel('size','حجم الكتابة',[['0.85','صغير'],['1','وسط'],['1.2','كبير']])+
+inp('bg','لون الخلفية','color')+inp('ac','لون الزينة','color')+inp('paper','لون الكروت','color')+inp('ink','لون كتابة الكروت','color')+
+'<button class="mk">اعمل الصورة HD</button><p class="msg"></p><img hidden alt="شرح"><button class="sh" hidden>حفظ / مشاركة</button><button class="cl">إغلاق</button></div>';
+document.body.append(dlg);const q=s=>dlg.querySelector(s);let blob;
+dlg.querySelectorAll('[data-k]').forEach(e=>{e.value=o[e.dataset.k];e.onchange=()=>{o[e.dataset.k]=e.value;try{localStorage[K]=JSON.stringify(o)}catch(x){}if(blob)draw()}});
+async function draw(){const msg=q('.msg');msg.textContent='عم يتحضّر…';try{
+const date=q('.dt').value,week=o.kind==='week';let days=[date];
+if(week){const m=new Date(date+'T12:00Z');m.setUTCDate(m.getUTCDate()-(m.getUTCDay()+6)%7);days=[...Array(7)].map((_,i)=>new Date(+m+i*864e5).toISOString().slice(0,10))}
+const rows=(await window.dayRows(days)).sort((a,b)=>(a.code+a.subject).localeCompare(b.code+b.subject));
+if(!rows.length){blob=null;q('img').hidden=q('.sh').hidden=true;msg.textContent='ما في شي مأشّر عليه «ضيفه لشرح اليوم» بهالتاريخ.';return}
+const id='f'+o.font.replace(/ /g,'');if(!document.getElementById(id))await new Promise(ok=>document.head.append(Object.assign(document.createElement('link'),{id,rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family='+o.font.replace(/ /g,'+')+':wght@400;700&display=swap',onload:ok,onerror:ok})));
+await Promise.all([400,700].map(w=>document.fonts.load(w+' 30px "'+o.font+'"','ابج abc'))).catch(()=>{});
+const c=document.createElement('canvas'),x=c.getContext('2d'),W=1080,Z=+o.size;
+const font=(w,n)=>x.font=w+' '+Math.round(n)+'px "'+o.font+'",sans-serif';
+const wrap=(t,w,n,max=880)=>{font(w,n);const out=[];let l='';for(const p of t.split(/\s+/)){if(l&&x.measureText(l+' '+p).width>max){out.push(l);l=p}else l=l?l+' '+p:p}if(l)out.push(l);return out.map(v=>({v,w,n}))};
+const groups=new Map();for(const r of rows){const k=(r.code+' · '+r.subject).replace(/^ · /,'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+const cards=[...groups].map(([name,list])=>{const L=wrap(name,700,36*Z).map(l=>({...l,c:'name'}));for(const r of list){L.push(...wrap(r.chapter,700,30*Z).map((l,i)=>({...l,gap:i?0:18})));if(r.text)L.push(...wrap(r.text==='خلص'?'خلصنا الفصل':r.text,400,26*Z).map(l=>({...l,c:'st'})))}return{L,h:56+L.reduce((s,l)=>s+l.n*1.5+(l.gap||0),0)}});
+const note=o.note?wrap(o.note,700,28*Z):[],H=Math.ceil(360+cards.reduce((s,a)=>s+a.h+26,0)+note.length*44*Z+130),k=Math.min(2,Math.sqrt(16e6/(W*H)));
+c.width=Math.floor(W*k);c.height=Math.floor(H*k);x.scale(k,k);
+const text=(v,X,Y,col,al='right')=>{x.direction=/^[^A-Za-zÀ-ÿ]*[\u0600-\u06FF]/.test(v)?'rtl':'ltr';x.textAlign=al;x.fillStyle=col;x.fillText(v,X,Y,940)};
+const box=(X,Y,w,h,r,col)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.fillStyle=col;x.fill()};
+x.fillStyle=o.bg;x.fillRect(0,0,W,H);
+font(400,30);text(o.head,W/2,90,o.ac,'center');font(700,76);text(o.title||(week?'شرح هذا الأسبوع':'شرح اليوم'),W/2,200,'#fff','center');
+x.fillStyle=o.ac;x.fillRect(W/2-60,230,120,5);
+const f=(d,p)=>new Date(d+'T12:00').toLocaleDateString('ar-LB',p),full={day:'numeric',month:'long',year:'numeric'};
+font(400,34);text(week?'من '+f(days[0],{day:'numeric',month:'long'})+' إلى '+f(days[6],full):f(date,{weekday:'long',...full}),W/2,300,'#fff','center');
+let y=360;for(const a of cards){if(o.style!=='plain')box(50,y,W-100,a.h,30,o.paper);else{x.fillStyle=o.ac;x.fillRect(100,y,W-200,2)}
+if(o.style==='line')box(W-68,y+24,8,a.h-48,4,o.ac);
+let ly=y+28;for(const l of a.L){ly+=l.n*1.5+(l.gap||0);font(l.w,l.n);const light=o.style==='plain';text(l.v,W-100,ly-l.n*.4,light?(l.c?o.ac:'#fff'):l.c==='name'?o.bg:o.ink)}y+=a.h+26}
+for(const l of note){y+=44*Z;font(l.w,l.n);text(l.v,W/2,y,o.ac,'center')}
+font(700,40);text('خدمتكم شرفٌ لنا',W/2,H-50,o.ac,'center');
+blob=await new Promise(ok=>c.toBlob(ok,'image/png'));const im=q('img');URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);im.hidden=q('.sh').hidden=false;msg.textContent=c.width+'×'+c.height;
+}catch(e){msg.textContent=e.message}}
+q('.mk').onclick=draw;q('.cl').onclick=()=>dlg.close();
+q('.sh').onclick=()=>{const file=new File([blob],'sharh-'+q('.dt').value+'.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});Object.assign(document.createElement('a'),{href:URL.createObjectURL(file),download:file.name}).click()};
+window.openDayImg=()=>{q('.dt').value=local();blob=null;q('img').hidden=q('.sh').hidden=true;q('.msg').textContent='';dlg.showModal()};
+})();
+</script>
+<script>
+window.dayRows=async days=>(await hallRows($('rh').value||'F')).flatMap(r=>{const k=Object.keys(r.log).filter(k=>days.includes(k)).sort().pop();return k?[{code:r.code.replace(/\s*S2$/i,''),subject:r.subject,chapter:r.chapter,text:r.log[k]}]:[]});
+</script>
+</body></html>

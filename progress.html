@@ -10,7 +10,7 @@ button{background:#1e3f32;color:#fff;font-weight:700;cursor:pointer}button.del{b
 .row{border:1px solid #cdd6d0;border-radius:14px;padding:6px 14px}summary{font-weight:700;padding:10px 0;cursor:pointer}
 .st{display:flex;gap:6px}.st button{background:#fff;color:#1e3f32}.st button.on{background:#c6a45a;border-color:#c6a45a}
 .two{display:flex;gap:8px}.sec{background:#fff;color:#1e3f32}#save{position:sticky;bottom:8px;font-size:19px}#msg{position:static;border-radius:8px}[hidden]{display:none}
-</style>
+.sem{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:4px 0;border-radius:8px}.tod{display:flex;gap:8px;align-items:center;padding:8px 0;font-weight:700}.tod input{width:20px;height:20px;margin:0}.sub{border:2px solid #0e403233;border-radius:14px;margin:10px 0;padding:0 10px}.sub>summary{cursor:pointer;font-weight:700;font-size:17px;padding:14px 4px}.sub[open]>summary{border-bottom:2px solid #c6a45a;margin-bottom:8px}</style>
 <h1>لوحة التقدّم للمندوبين</h1><main>
 <select id="hall"></select><input id="pass" type="password" placeholder="كلمة سر قاعتك" dir="ltr"><label><input type="checkbox" style="width:auto" onchange="$('pass').type=this.checked?'text':'password'"> فرجيني كلمة السر</label><button id="in" onclick="load()">دخول</button>
 <div id="msg" role="status"></div>
@@ -28,18 +28,31 @@ async function call(body){
 let dirty=false;
 const val=(d,n)=>d.querySelector('[name='+n+']').value;
 function touch(){dirty=true;refresh();say("في تعديلات ما انحفظت")}
-function refresh(){const all=[...$("list").children];for(const d of all){d.querySelector("summary").textContent=([val(d,"subject")||val(d,"code"),val(d,"chapter")].filter(Boolean).join(" — ")||"شابتر جديد")+(val(d,"status")?" · "+val(d,"status"):" · لسا");for(const b of d.querySelectorAll(".st button"))b.className=b.value===val(d,"status")?"on":""}
-  $("count").textContent="خلص "+all.filter(d=>val(d,"status")==="خلص").length+" من "+all.length+" شابتر"}
-function filter(){const q=$("q").value.trim().toLowerCase();for(const d of $("list").children)d.hidden=!!q&&![...d.querySelectorAll("[name]")].some(e=>e.value.toLowerCase().includes(q))}
+function refresh(){const all=[...$("list").querySelectorAll(".row")];for(const d of all){d.querySelector("summary").textContent=(val(d,"chapter")||"شابتر جديد")+(val(d,"status")?" · "+val(d,"status"):" · لسا");for(const b of d.querySelectorAll(".st button"))b.className=b.value===val(d,"status")?"on":""}
+  $("count").textContent="خلص "+all.filter(d=>val(d,"status")==="خلص").length+" من "+all.length+" شابتر";
+  for(const g of $("list").children){const r=[...g.querySelectorAll(".row")];g.hidden=!r.length;g.firstChild.textContent=g.dataset.name+(g.dataset.s2?" · سيمستر 2":"")+"  ("+r.filter(d=>val(d,"status")==="خلص").length+"/"+r.length+")"}}
+function filter(){const q=$("q").value.trim().toLowerCase();for(const d of $("list").querySelectorAll(".row"))d.hidden=!!q&&![...d.querySelectorAll("[name]")].some(e=>e.value.toLowerCase().includes(q));
+  for(const g of $("list").children){const hit=!!g.querySelector(".row:not([hidden])");g.hidden=!hit;if(q)g.open=hit}}
+const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Beirut"});
+function group(r,open){
+  const name=r.subject||r.code||"مادة جديدة",s2=/S2$/i.test(r.code||""),key=name.trim().toLowerCase()+"|"+s2;
+  let g=[...$("list").children].find(x=>x.dataset.key===key);
+  if(!g){g=document.createElement("details");g.className="sub";Object.assign(g.dataset,{key,name,s2:s2?"1":""});g.innerHTML="<summary></summary>";$("list").append(g)}
+  if(open)g.open=true;return g;
+}
 function add(r,open,after){
   const d=document.createElement("details");d.className="row";d.open=!!open;
-  d.innerHTML='<summary></summary><div class="st"><button value="">لسا</button><button value="عم نشتغل فيه">عم نشتغل فيه</button><button value="خلص">خلص ✓</button></div><input type="hidden" name="status"><input name="code" placeholder="رمز المادة (B1100)" dir="ltr"><input name="subject" placeholder="المادة"><input name="chapter" placeholder="الشابتر"><input name="note" placeholder="ملاحظة"><div class="two"><button class="sec more">+ شابتر لنفس المادة</button><button class="del">احذف</button></div>';
+  d.innerHTML='<summary></summary><div class="st"><button value="">لسا</button><button value="عم نشتغل فيه">عم نشتغل فيه</button><button value="خلص">خلص ✓</button></div><input type="hidden" name="status"><label class="tod"><input type="checkbox" class="today"> ضيفه لشرح اليوم</label><input name="code" placeholder="رمز المادة (B1100)" dir="ltr"><select class="sem" aria-label="السيمستر"><option value="">سيمستر 1</option><option value=" S2">سيمستر 2</option></select><input name="subject" placeholder="المادة"><input name="chapter" placeholder="الشابتر"><input name="note" placeholder="ملاحظة"><div class="two"><button class="sec more">+ شابتر لنفس المادة</button><button class="del">احذف</button></div>';
   for(const e of d.querySelectorAll("[name]"))e.value=r[e.name]||"";
-  d.oninput=touch;
-  for(const b of d.querySelectorAll(".st button"))b.onclick=()=>{d.querySelector("[name=status]").value=b.value;touch()};
+  const nt=d.querySelector("[name=note]"),m=nt.value.match(/\s*⟦(.*)⟧$/);d.log={};if(m){try{d.log=JSON.parse(m[1])}catch(e){}nt.value=nt.value.slice(0,m.index)}
+  d.querySelector(".today").checked=today() in d.log;
+  d.oninput=e=>{if(e.target.matches("[name=chapter],[name=note]"))d.querySelector(".today").checked=true;touch()};
+  const sem=d.querySelector(".sem"),code=d.querySelector("[name=code]");sem.value=/S2$/i.test(code.value)?" S2":"";
+  sem.onchange=()=>{code.value=code.value.replace(/\s*S2$/i,"")+sem.value;touch()};
+  for(const b of d.querySelectorAll(".st button"))b.onclick=()=>{d.querySelector("[name=status]").value=b.value;d.querySelector(".today").checked=!!b.value;touch()};
   d.querySelector(".more").onclick=()=>{add({code:val(d,"code"),subject:val(d,"subject")},true,d);touch()};
-  d.querySelector(".del").onclick=()=>{const next=d.nextSibling;d.remove();$("undo").hidden=false;$("undo").onclick=()=>{$("list").insertBefore(d,next&&next.parentNode?next:null);$("undo").hidden=true;touch()};touch()};
-  after?after.after(d):$("list").append(d);
+  d.querySelector(".del").onclick=()=>{const next=d.nextSibling,box=d.parentNode;d.remove();$("undo").hidden=false;$("undo").onclick=()=>{box.insertBefore(d,next&&next.parentNode===box?next:null);$("undo").hidden=true;touch()};touch()};
+  after?after.after(d):group(r,open).append(d);
 }
 onbeforeunload=e=>{if(dirty)e.preventDefault()};
 async function load(){
@@ -49,9 +62,75 @@ async function load(){
 }
 try{if(localStorage.hall)$("hall").value=localStorage.hall}catch(e){}
 $("hall").onchange=()=>{if(dirty&&!confirm("في تعديلات ما حفظتها، بدك تتركها؟")){$("hall").value=hall;return}dirty=false;$("ed").hidden=true;$("pass").value=""};
+const TITLES={"Cytologie":["","Introduction","La composition chimique des cellules vivantes","Les cellules vivantes : les procaryotes et les eucaryotes","Le cas des virus et des prions","La périphérie cellulaire","Le cytosol","Le noyau","Le système endomembranaire","Les peroxysomes","Les mitochondries","La vacuole - Les chloroplastes","Le cycle cellulaire"],"Histologie Animale":["Les tissus épithéliaux","Le tissu conjonctif non spécialisé","Le tissu adipeux","Le tissu cartilagineux","Le tissu osseux","Le tissu sanguin","Les tissus musculaires","Le tissu nerveux"],"Histologie Végétale":["Les tissus végétaux"],"Botanique":["Organisation du monde vivant","Procaryotes : règne des Archéobactéries et règne des Eubactéries","Règne des Protistes","Règne des Mycètes","Règne des végétaux (Plantae)","La photosynthèse"],"Reproduction Végétale":["Reproduction des procaryotes","Reproduction sexuée","Reproduction des algues","Reproduction des mycètes","Reproduction des Bryophytes","Reproduction des Ptéridophytes","Reproduction des Gymnospermes","Reproduction des Angiospermes","La multiplication végétative chez les végétaux supérieurs"],"Génétique":["Bases biochimiques de l’hérédité","La mitose et la méiose","Mutations géniques et chromosomiques","Génétique mendélienne","Prolongements de la génétique mendélienne","Génétique et sexualité","Liaison et carte génétique","Génétique humaine"],"Anatomie":["Organisation du corps humain","Le système squelettique","Le système nerveux central : cerveau et moelle épinière","Les organes des sens : œil et oreille","Le système cardiovasculaire","Le système respiratoire","Le système digestif"],"Chimie Générale":["Atomistique et classification périodique des éléments","Liaisons chimiques et hybridation","Thermodynamique","Cinétique chimique"],"Analyse":["Le corps des nombres réels","Limite et continuité","Dérivation","Développements limités","Intégrales simples","Intégrales doubles","Équations différentielles"],"Physique":["Cinématique","Dynamique de translation d’un objet","Hydrostatique","Hydrodynamique","Travail et énergie","Dynamique d’un système matériel - choc","Dynamique de rotation d’un corps rigide","Premier et deuxième principes de la thermodynamique"]};
 async function save(){
-  const rows=[...$("list").children].map(d=>Object.fromEntries([...d.querySelectorAll("[name]")].map(e=>[e.name,e.value.trim()])));
-  try{$("save").disabled=true;say("عم ينحفظ…");await call({hall,pass,rows});dirty=false;say("انحفظ تقدّم القاعة "+hall)}
+  const rows=[...$("list").querySelectorAll(".row")].map(d=>{const o=Object.fromEntries([...d.querySelectorAll("[name]")].map(e=>[e.name,e.value.trim()]));
+    if(d.querySelector(".today").checked)d.log[today()]=o.status||"انشرح";else delete d.log[today()];
+    const keep=Object.fromEntries(Object.entries(d.log).sort().slice(-14));if(Object.keys(keep).length)o.note=(o.note+" ⟦"+JSON.stringify(keep)+"⟧").trim();return o});
+  // القاعة F: إذا انكتب رقم الشابتر بس، منزيد اسمه
+  if(hall==="F"){const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    for(const o of rows){const key=Object.keys(TITLES).find(k=>plain(k)===plain(o.subject)),m=o.chapter.match(/^(?:chapitre|chapter|chap\.?|ch\.?|شابتر)?\s*(\d+)$/i);
+      const t=key&&m&&TITLES[key][+m[1]-1];if(t){o.subject=key;o.chapter="Chapitre "+(+m[1])+" : "+t}}}
+  // نفس المادة ونفس رقم الشابتر = سطر واحد، والأحدث بيغلب
+  const seen=new Map(),parts=o=>{const m=o.note.match(/\s*⟦(.*)⟧$/);let log={};try{log=JSON.parse(m[1])}catch(e){}return[m?o.note.slice(0,m.index):o.note,log]};
+  for(let i=0;i<rows.length;i++){const o=rows[i];if(!o.chapter)continue;
+    const k=[(o.subject||o.code).toLowerCase(),/S2$/i.test(o.code),(o.chapter.match(/\d+/)||[o.chapter.toLowerCase()])[0]].join("|"),old=seen.get(k);
+    if(!old){seen.set(k,o);continue}
+    const [n1,l1]=parts(old),[n2,l2]=parts(o),log={...l1,...l2};
+    old.status=o.status||old.status;old.code=o.code||old.code;if(o.chapter.length>old.chapter.length)old.chapter=o.chapter;
+    old.note=((n2||n1)+(Object.keys(log).length?" ⟦"+JSON.stringify(log)+"⟧":"")).trim();rows.splice(i--,1)}
+  try{$("save").disabled=true;say("عم ينحفظ…");await call({hall,pass,rows});$("list").replaceChildren();rows.forEach(r=>add(r));refresh();dirty=false;say("انحفظ تقدّم القاعة "+hall)}
   catch(e){say("ما انحفظ: "+e.message)}finally{$("save").disabled=false}
 }
-</script></html>
+</script><script>
+(()=>{const dlg=document.createElement('dialog');dlg.style.cssText='width:min(520px,94vw);max-height:92vh;border:2px solid #0e4032;border-radius:16px;padding:14px;direction:rtl';
+const K='day_img',def={kind:'day',title:'',head:'شعبة كلية العلوم – الفرع الأول',note:'',font:'Cairo',style:'card',size:'1',bg:'#0e4032',ac:'#dfc27d',paper:'#fbfaf6',ink:'#14251e'};
+let o={...def};try{Object.assign(o,JSON.parse(localStorage[K]))}catch(e){}
+const local=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Beirut'});
+const sel=(k,l,a)=>`<label>${l}<select data-k="${k}">${a.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`,inp=(k,l,t='text')=>`<label>${l}<input data-k="${k}" type="${t}"></label>`;
+dlg.innerHTML='<style>.di label{display:grid;gap:3px;margin:6px 0;font-weight:700;font-size:13px}.di input,.di select,.di button{font:inherit;width:100%;box-sizing:border-box;padding:7px;border-radius:8px;margin:0}.di input[type=color]{height:40px;padding:2px}.di button{margin-top:8px}.di img{width:100%;margin-top:8px}</style><div class="di">'+
+sel('kind','شو بالصورة',[['day','شرح يوم'],['week','شرح أسبوع']])+'<label>التاريخ<input type="date" class="dt"></label>'+inp('head','اسم الشعبة')+inp('title','العنوان (فاضي = تلقائي)')+inp('note','ملاحظة بالأسفل')+
+sel('style','الديزاين',[['card','كروت'],['line','خط جانبي'],['plain','بسيط']])+sel('font','الخط',['Cairo','Tajawal','Almarai','Changa','El Messiri','Amiri'].map(f=>[f,f]))+sel('size','حجم الكتابة',[['0.85','صغير'],['1','وسط'],['1.2','كبير']])+
+inp('bg','لون الخلفية','color')+inp('ac','لون الزينة','color')+inp('paper','لون الكروت','color')+inp('ink','لون كتابة الكروت','color')+
+'<button class="mk">اعمل الصورة HD</button><p class="msg"></p><img hidden alt="شرح"><button class="sh" hidden>حفظ / مشاركة</button><button class="cl">إغلاق</button></div>';
+document.body.append(dlg);const q=s=>dlg.querySelector(s);let blob;
+dlg.querySelectorAll('[data-k]').forEach(e=>{e.value=o[e.dataset.k];e.onchange=()=>{o[e.dataset.k]=e.value;try{localStorage[K]=JSON.stringify(o)}catch(x){}if(blob)draw()}});
+async function draw(){const msg=q('.msg');msg.textContent='عم يتحضّر…';try{
+const date=q('.dt').value,week=o.kind==='week';let days=[date];
+if(week){const m=new Date(date+'T12:00Z');m.setUTCDate(m.getUTCDate()-(m.getUTCDay()+6)%7);days=[...Array(7)].map((_,i)=>new Date(+m+i*864e5).toISOString().slice(0,10))}
+const rows=(await window.dayRows(days)).sort((a,b)=>(a.code+a.subject).localeCompare(b.code+b.subject));
+if(!rows.length){blob=null;q('img').hidden=q('.sh').hidden=true;msg.textContent='ما في شي مأشّر عليه «ضيفه لشرح اليوم» بهالتاريخ.';return}
+const id='f'+o.font.replace(/ /g,'');if(!document.getElementById(id))await new Promise(ok=>document.head.append(Object.assign(document.createElement('link'),{id,rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family='+o.font.replace(/ /g,'+')+':wght@400;700&display=swap',onload:ok,onerror:ok})));
+await Promise.all([400,700].map(w=>document.fonts.load(w+' 30px "'+o.font+'"','ابج abc'))).catch(()=>{});
+const c=document.createElement('canvas'),x=c.getContext('2d'),W=1080,Z=+o.size;
+const font=(w,n)=>x.font=w+' '+Math.round(n)+'px "'+o.font+'",sans-serif';
+const wrap=(t,w,n,max=880)=>{font(w,n);const out=[];let l='';for(const p of t.split(/\s+/)){if(l&&x.measureText(l+' '+p).width>max){out.push(l);l=p}else l=l?l+' '+p:p}if(l)out.push(l);return out.map(v=>({v,w,n}))};
+const groups=new Map();for(const r of rows){const k=(r.code+' · '+r.subject).replace(/^ · /,'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+const cards=[...groups].map(([name,list])=>{const L=wrap(name,700,36*Z).map(l=>({...l,c:'name'}));for(const r of list){L.push(...wrap(r.chapter,700,30*Z).map((l,i)=>({...l,gap:i?0:18})));if(r.text)L.push(...wrap(r.text==='خلص'?'خلصنا الفصل':r.text,400,26*Z).map(l=>({...l,c:'st'})))}return{L,h:56+L.reduce((s,l)=>s+l.n*1.5+(l.gap||0),0)}});
+const note=o.note?wrap(o.note,700,28*Z):[],H=Math.ceil(360+cards.reduce((s,a)=>s+a.h+26,0)+note.length*44*Z+130),k=Math.min(2,Math.sqrt(16e6/(W*H)));
+c.width=Math.floor(W*k);c.height=Math.floor(H*k);x.scale(k,k);
+const text=(v,X,Y,col,al='right')=>{x.direction=/^[^A-Za-zÀ-ÿ]*[\u0600-\u06FF]/.test(v)?'rtl':'ltr';x.textAlign=al;x.fillStyle=col;x.fillText(v,X,Y,940)};
+const box=(X,Y,w,h,r,col)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.fillStyle=col;x.fill()};
+x.fillStyle=o.bg;x.fillRect(0,0,W,H);
+font(400,30);text(o.head,W/2,90,o.ac,'center');font(700,76);text(o.title||(week?'شرح هذا الأسبوع':'شرح اليوم'),W/2,200,'#fff','center');
+x.fillStyle=o.ac;x.fillRect(W/2-60,230,120,5);
+const f=(d,p)=>new Date(d+'T12:00').toLocaleDateString('ar-LB',p),full={day:'numeric',month:'long',year:'numeric'};
+font(400,34);text(week?'من '+f(days[0],{day:'numeric',month:'long'})+' إلى '+f(days[6],full):f(date,{weekday:'long',...full}),W/2,300,'#fff','center');
+let y=360;for(const a of cards){if(o.style!=='plain')box(50,y,W-100,a.h,30,o.paper);else{x.fillStyle=o.ac;x.fillRect(100,y,W-200,2)}
+if(o.style==='line')box(W-68,y+24,8,a.h-48,4,o.ac);
+let ly=y+28;for(const l of a.L){ly+=l.n*1.5+(l.gap||0);font(l.w,l.n);const light=o.style==='plain';text(l.v,W-100,ly-l.n*.4,light?(l.c?o.ac:'#fff'):l.c==='name'?o.bg:o.ink)}y+=a.h+26}
+for(const l of note){y+=44*Z;font(l.w,l.n);text(l.v,W/2,y,o.ac,'center')}
+font(700,40);text('خدمتكم شرفٌ لنا',W/2,H-50,o.ac,'center');
+blob=await new Promise(ok=>c.toBlob(ok,'image/png'));const im=q('img');URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);im.hidden=q('.sh').hidden=false;msg.textContent=c.width+'×'+c.height;
+}catch(e){msg.textContent=e.message}}
+q('.mk').onclick=draw;q('.cl').onclick=()=>dlg.close();
+q('.sh').onclick=()=>{const file=new File([blob],'sharh-'+q('.dt').value+'.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});Object.assign(document.createElement('a'),{href:URL.createObjectURL(file),download:file.name}).click()};
+window.openDayImg=()=>{q('.dt').value=local();blob=null;q('img').hidden=q('.sh').hidden=true;q('.msg').textContent='';dlg.showModal()};
+})();
+</script>
+<script>
+window.dayRows=async days=>[...document.querySelectorAll("#list .row")].flatMap(d=>{const log={...d.log},t=today(),st=val(d,"status");if(d.querySelector(".today").checked)log[t]=st||"انشرح";else delete log[t];
+  const k=Object.keys(log).filter(k=>days.includes(k)).sort().pop();return k?[{code:val(d,"code").replace(/\s*S2$/i,""),subject:val(d,"subject"),chapter:val(d,"chapter"),text:log[k]}]:[]});
+document.getElementById("ed").insertAdjacentHTML("afterbegin",'<button type="button" onclick="openDayImg()" style="width:100%;margin:8px 0">🖼️ صورة الشرح</button>');
+</script>
+</html>
