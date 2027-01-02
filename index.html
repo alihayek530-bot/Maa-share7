@@ -2893,7 +2893,9 @@ function parseHash() {
     }
     const PROGRESS_CONFIG = {
       "sheet": "https://docs.google.com/spreadsheets/d/1-_rfTzSfw36fca7OVi3q0xw6LqcegRiryysl5UQhAnQ/edit",
-      "اعرض الأسبوع الماضي (نعم / لا)": "لا",
+      "قاعات بيبيّن عندها شرح اليوم (الكل / F, A / فاضي)": "الكل",
+      "قاعات بيبيّن عندها شرح هذا الأسبوع (الكل / F, A / فاضي)": "الكل",
+      "قاعات بيبيّن عندها شرح الأسبوع الماضي (الكل / F, A / فاضي)": "",
       "القاعات اللي بيبيّن عندها التقدّم (مثال: F, A)": "F"
     };
     const PROG = {};
@@ -2928,11 +2930,12 @@ function parseHash() {
       const noteOf = (a) => (a[5] || "").replace(/\s*⟦.*⟧$/, "");
       const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Beirut" }).format(new Date());
       const dow = (new Date(today + "T12:00Z").getUTCDay() + 6) % 7, mon = new Date(Date.parse(today + "T12:00Z") - dow * 864e5).toISOString().slice(0, 10);
-      const showLast = String(PROGRESS_CONFIG["اعرض الأسبوع الماضي (نعم / لا)"]).trim() === "نعم";
-      const view = progRange === "last" && showLast ? "last" : dow > 4 || progRange === "week" ? "week" : "day";
+      const on = (key) => { const v = String(PROGRESS_CONFIG[key] || "").trim(); return v === "الكل" || v.toUpperCase().split(/[\s,،]+/).includes(h); };
+      const views = [dow < 5 && on("قاعات بيبيّن عندها شرح اليوم (الكل / F, A / فاضي)") && "day", on("قاعات بيبيّن عندها شرح هذا الأسبوع (الكل / F, A / فاضي)") && "week", on("قاعات بيبيّن عندها شرح الأسبوع الماضي (الكل / F, A / فاضي)") && "last"].filter(Boolean);
+      const view = views.includes(progRange) ? progRange : views[0];
       const shift = (n) => new Date(Date.parse(mon + "T12:00Z") + n * 864e5).toISOString().slice(0, 10);
       const hit = data.map((a) => { const l = logOf(a), d = Object.keys(l).filter((k) => view === "day" ? k === today : view === "last" ? k >= shift(-7) && k < mon : k >= mon && k <= today).sort().pop(); return d ? [a, l[d]] : null; }).filter(Boolean).sort((x, y) => String(x[0][1]).localeCompare(String(y[0][1])));
-      const day = `<div class="wrap prog-day"><nav>${[["day", w("شرح اليوم", "Today", "Aujourd’hui")], ["week", w("شرح هذا الأسبوع", "This week", "Cette semaine")], ["last", w("الأسبوع الماضي", "Last week", "Semaine passée")]].filter(([k]) => (k !== "day" || dow < 5) && (k !== "last" || showLast)).map(([k, t]) => `<button type="button" class="${view === k ? "on" : ""}" onclick="progRange='${k}';render()">${t}</button>`).join("")}</nav>${hit.length ? `<ul>${hit.map(([a, st]) => `<li><b dir="auto">${safe((a[1] || "").replace(/\s*S2$/i, ""))} · ${safe(a[2])}</b><span dir="auto">${safe(a[3])}</span><small dir="auto">${safe(st === "خلص" ? w("خلصنا الفصل", "Chapter finished", "Chapitre terminé") : st)}</small></li>`).join("")}</ul>` : `<p>${w("لسا ما انضاف شي.", "Nothing added yet.", "Rien pour l’instant.")}</p>`}</div>`;
+      const day = !view ? "" : `<div class="wrap prog-day"><nav>${[["day", w("شرح اليوم", "Today", "Aujourd’hui")], ["week", w("شرح هذا الأسبوع", "This week", "Cette semaine")], ["last", w("الأسبوع الماضي", "Last week", "Semaine passée")]].filter(([k]) => views.includes(k)).map(([k, t]) => `<button type="button" class="${view === k ? "on" : ""}" onclick="progRange='${k}';render()">${t}</button>`).join("")}</nav>${hit.length ? `<ul>${hit.map(([a, st]) => `<li><b dir="auto">${safe((a[1] || "").replace(/\s*S2$/i, ""))} · ${safe(a[2])}</b><span dir="auto">${safe(a[3])}</span><small dir="auto">${safe(st === "خلص" ? w("خلصنا الفصل", "Chapter finished", "Chapitre terminé") : st)}</small></li>`).join("")}</ul>` : `<p>${w("لسا ما انضاف شي.", "Nothing added yet.", "Rien pour l’instant.")}</p>`}</div>`;
       const sems = `<div class="wrap sched sched-switch">${["S1", "S2"].map((k, i) => `<button type="button" class="${progSem === k ? "on" : ""}" aria-pressed="${progSem === k}" onclick="progSem='${k}';render()">${w("سيمستر", "Semester", "Semestre")} ${i + 1}</button>`).join("")}</div>`;
       const rows = data.filter((a) => semOf(a[1]) === progSem);
       if (!rows.length) return sems + msg(w("لسا ما في فصول.", "No chapters yet.", "Aucun chapitre pour l’instant."));
