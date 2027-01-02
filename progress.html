@@ -105,7 +105,7 @@ await Promise.all([400,700].map(w=>document.fonts.load(w+' 30px "'+o.font+'"','�
 const c=document.createElement('canvas'),x=c.getContext('2d'),Z=+o.size;
 const font=(w,n)=>x.font=w+' '+Math.round(n)+'px "'+o.font+'",sans-serif';
 const wrap=(t,w,n,max=880)=>{font(w,n);const out=[];let l='';for(const p of t.split(/\s+/)){if(l&&x.measureText(l+' '+p).width>max){out.push(l);l=p}else l=l?l+' '+p:p}if(l)out.push(l);return out.map(v=>({v,w,n}))};
-const W=1350,M=45,G=21,nCol=3,CW=(W-2*M-G*2)/3,MAX=Infinity,R=o.rings!=='0';
+const M=45,G=21,nCol=Math.min(3,new Set(rows.map(r=>r.code||r.subject)).size),W=[1000,1100,1350][nCol-1],CW=(W-2*M-G*(nCol-1))/nCol,MAX=Infinity,R=o.rings!=='0';
 const note=o.note?wrap(o.note,700,28*Z,W-2*M):[];
 const draw1=(v,X,Y,col,al='right')=>{x.direction=/^[^A-Za-zÀ-ÿ]*[\u0600-\u06FF]/.test(v)?'rtl':'ltr';x.textAlign=al;x.fillStyle=col;x.fillText(v,X,Y)};
 const box=(X,Y,w,h,r,col)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.fillStyle=col;x.fill()};
@@ -119,7 +119,7 @@ const lines=[...wrap(a,700,22*Z,CW-80).map(l=>({...l,c:'t'})),...(b.length?wrap(
 if(items.length&&h+it.h+(first?head.h:0)>MAX){push();first=true}
 if(first){items.push(head);h+=head.h;first=false}items.push(it);h+=it.h}}
 push()}
-const pages=[];let cols;const fresh=()=>{cols=[[],[],[]];pages.push(cols)},len=c=>c.reduce((s,a)=>s+a.h+G,0);fresh();
+const pages=[];let cols;const fresh=()=>{cols=Array.from({length:nCol},()=>[]);pages.push(cols)},len=c=>c.reduce((s,a)=>s+a.h+G,0);fresh();
 for(const a of cards){let c=cols.reduce((m,v)=>len(v)<len(m)?v:m);if(len(c)&&len(c)+a.h>MAX){fresh();c=cols[0]}c.push(a)}
 const logo=new Image();logo.src=LOGO;await logo.decode();
 const f=(d,p)=>new Date(d+'T12:00').toLocaleDateString('ar-LB',p),full={day:'numeric',month:'long',year:'numeric'},out=[];
@@ -127,7 +127,7 @@ const title=o.title||(o.kind==='all'?'منذ بداية العام الدراس�
 const when=week?'من '+f(days[0],{day:'numeric',month:'long'})+' إلى '+f(days[6],full):f(date,full);
 const hallName=document.getElementById('rh')?.value||document.getElementById('hall')?.value||'';
 for(const[n,page]of pages.entries()){
-const body=Math.max(...page.map(len)),foot=190+note.length*44*Z,H=Math.ceil(Math.max(1500,360+body+foot)),k=Math.min(2,4096/H);
+const body=Math.max(...page.map(len)),foot=190+note.length*44*Z,H=Math.ceil((o.rings!=='0'?324:244)+body+foot),k=Math.min(2,4096/H);
 c.width=Math.floor(W*k);c.height=Math.floor(H*k);x.scale(k,k);x.imageSmoothingQuality='high';
 const g=x.createLinearGradient(0,0,0,400);g.addColorStop(0,'#233d68');g.addColorStop(1,o.bg);x.fillStyle=g;x.fillRect(0,0,W,H);
 x.save();x.beginPath();x.arc(122,115,75,0,7);x.fillStyle='#fff';x.fill();x.clip();x.drawImage(logo,49,42,146,146);x.restore();
