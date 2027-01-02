@@ -2893,9 +2893,11 @@ function parseHash() {
     }
     const PROGRESS_CONFIG = {
       "sheet": "https://docs.google.com/spreadsheets/d/1-_rfTzSfw36fca7OVi3q0xw6LqcegRiryysl5UQhAnQ/edit",
-      "اعرض الأسبوع الماضي (نعم / لا)": "لا"
+      "اعرض الأسبوع الماضي (نعم / لا)": "لا",
+      "القاعات اللي بيبيّن عندها التقدّم (مثال: F, A)": "F"
     };
     const PROG = {};
+    const progOn = (h) => String(PROGRESS_CONFIG["القاعات اللي بيبيّن عندها التقدّم (مثال: F, A)"] || "").toUpperCase().split(/[\s,،]+/).includes(h);
     let progSem = "S1", progRange = "";
     const semOf = (code) => /S2$/i.test(code || "") ? "S2" : "S1";
     async function loadProg(h) {
@@ -2986,8 +2988,8 @@ function parseHash() {
           <main>
             ${pageHeading(`${d.hall} ${h}`, d.hallText)}
             <div class="wrap hall-tabs">${tabs}</div>
-            <div class="wrap sched sched-switch">${[["files", { ar: "الملفات", en: "Files", fr: "Fichiers" }], ["schedule", { ar: "برنامج القاعة", en: "Schedule", fr: "Horaire" }], ...(h === "F" ? [["progress", { ar: "التقدّم الأكاديمي", en: "Progress", fr: "Avancement" }]] : [])].map(([k, v]) => `<button type="button" class="${hallTab === k ? "on" : ""}" aria-pressed="${hallTab === k}" onclick="hallTab='${k}';render()">${v[l]}</button>`).join("")}</div>
-            ${hallTab === "schedule" ? `<p class="wrap sched-note">${{ ar: "لآخر المستجدات والتعديلات على البرنامج اليومي والبوابة، يُرجى متابعة المجموعة الرسمية لقاعتكم.", en: "For the latest updates and changes to the daily schedule and the portal, please follow your hall’s official group.", fr: "Pour les dernières nouveautés et les changements de l’horaire et du portail, veuillez suivre le groupe officiel de votre salle." }[l]}</p>` + hallSchedule(h) : hallTab === "progress" && h === "F" ? progressView(h) : `${delegatesBlock(state.hall)}
+            <div class="wrap sched sched-switch">${[["files", { ar: "الملفات", en: "Files", fr: "Fichiers" }], ["schedule", { ar: "برنامج القاعة", en: "Schedule", fr: "Horaire" }], ...(progOn(h) ? [["progress", { ar: "التقدّم الأكاديمي", en: "Progress", fr: "Avancement" }]] : [])].map(([k, v]) => `<button type="button" class="${hallTab === k ? "on" : ""}" aria-pressed="${hallTab === k}" onclick="hallTab='${k}';render()">${v[l]}</button>`).join("")}</div>
+            ${hallTab === "schedule" ? `<p class="wrap sched-note">${{ ar: "لآخر المستجدات والتعديلات على البرنامج اليومي والبوابة، يُرجى متابعة المجموعة الرسمية لقاعتكم.", en: "For the latest updates and changes to the daily schedule and the portal, please follow your hall’s official group.", fr: "Pour les dernières nouveautés et les changements de l’horaire et du portail, veuillez suivre le groupe officiel de votre salle." }[l]}</p>` + hallSchedule(h) : hallTab === "progress" && progOn(h) ? progressView(h) : `${delegatesBlock(state.hall)}
             ${groupsBlock(state.hall)}
             ${resourceBrowser(items, { showSemesterTabs: true })}`}
             <section class="wrap section">${announcementsBlock()}</section>
