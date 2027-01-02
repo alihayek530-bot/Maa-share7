@@ -2891,11 +2891,7 @@ function parseHash() {
       const hall = SCHED.find(x => x.h === h);
       return hall ? `<div class="wrap sched"><h2>${{ ar: "برنامج القاعة", en: "Hall schedule", fr: "Emploi du temps" }[state.lang]} <bdi>${hall.h}</bdi></h2>${schedDays(hall)}</div>` : "";
     }
-    const PROGRESS_CONFIG = {
-      "sheet": "https://docs.google.com/spreadsheets/d/1-_rfTzSfw36fca7OVi3q0xw6LqcegRiryysl5UQhAnQ/edit",
-      "اعرض الأسبوع الماضي (نعم / لا)": "لا",
-      "القاعات اللي بيبيّن عندها التقدّم (مثال: F, A)": "F"
-    };
+    const PROGRESS_CONFIG = {"sheet":"https://docs.google.com/spreadsheets/d/1-_rfTzSfw36fca7OVi3q0xw6LqcegRiryysl5UQhAnQ/edit","اعرض الأسبوع الماضي (نعم / لا)":"لا","القاعات اللي بيبيّن عندها التقدّم (مثال: F, A)":"F , C"};
     const PROG = {};
     const progOn = (h) => String(PROGRESS_CONFIG["القاعات اللي بيبيّن عندها التقدّم (مثال: F, A)"] || "").toUpperCase().split(/[\s,،]+/).includes(h);
     let progSem = "S1", progRange = "";
